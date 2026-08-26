@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>각도 어림 맞히기 | Angle Guesser</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-icon">📐</span>
+        <div>
+          <h1>각도 어림 맞히기</h1>
+          <p class="subtitle">화면에 표시된 각도를 보고 몇 도인지 맞춰보세요!</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="soundToggleBtn" class="icon-btn" title="소리 켜기/끄기">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <button id="resetStatsBtn" class="icon-btn" title="통계 초기화">
+          <span>🔄</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Settings Bar -->
+    <div class="settings-bar">
+      <div class="setting-group">
+        <label>각도 범위:</label>
+        <div class="pill-group" id="rangeSelector">
+          <button class="pill active" data-range="180">0° ~ 180° (기본)</button>
+          <button class="pill" data-range="360">0° ~ 360° (전체)</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>기준선 방향:</label>
+        <div class="pill-group" id="orientationSelector">
+          <button class="pill active" data-orientation="fixed">수평 고정 (쉬움)</button>
+          <button class="pill" data-orientation="random">랜덤 회전 (실전)</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>진행 모드:</label>
+        <div class="pill-group" id="modeSelector">
+          <button class="pill active" data-mode="infinite">무한 연습</button>
+          <button class="pill" data-mode="challenge10">10문제 챌린지</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="main-layout">
+      <!-- Left: Angle Canvas Card -->
+      <section class="card canvas-card">
+        <div class="card-header">
+          <div class="round-badge" id="roundIndicator">연습 문제 #1</div>
+          <div class="hint-text">각도를 눈으로 어림해 보세요</div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="angleCanvas" width="480" height="420"></canvas>
+          <div id="canvasOverlayTag" class="canvas-tag"></div>
+        </div>
+
+        <!-- Input / Action Panel -->
+        <div class="action-panel">
+          <form id="guessForm" class="guess-form" onsubmit="return false;">
+            <div class="input-container">
+              <input 
+                type="number" 
+                id="guessInput" 
+                placeholder="예: 45" 
+                min="0" 
+                max="360" 
+                step="1" 
+                autocomplete="off" 
+                autofocus
+              >
+              <span class="unit-symbol">°</span>
+            </div>
+            <button type="submit" id="submitBtn" class="btn btn-primary">확인 (Enter)</button>
+            <button type="button" id="nextBtn" class="btn btn-secondary hidden">다음 문제 ➔</button>
+          </form>
+          <div class="keyboard-tip">💡 <kbd>Enter</kbd> 키를 눌러 바로 제출하고 다음 문제로 넘어갈 수 있습니다.</div>
+        </div>
+      </section>
+
+      <!-- Right: Results & Statistics -->
+      <section class="sidebar-layout">
+        <!-- Current Result Card -->
+        <div class="card result-card" id="resultCard">
+          <div class="result-placeholder" id="resultPlaceholder">
+            <div class="placeholder-icon">🎯</div>
+            <p>각도를 입력하고 <strong>확인</strong>을 누르면<br>실제 각도와의 오차와 분석이 표시됩니다.</p>
+          </div>
+
+          <div class="result-content hidden" id="resultContent">
+            <div class="result-badge-wrap">
+              <span class="result-badge" id="resultBadge">🎯 완벽해요!</span>
+              <span class="score-pill" id="roundScore">+95점</span>
+            </div>
+
+            <div class="result-diff-banner" id="resultDiffBanner">
+              오차: <strong id="diffDegrees">3°</strong> 차이!
+            </div>
+
+            <div class="result-grid">
+              <div class="result-stat-box user-box">
+                <span class="stat-label">내가 입력한 각도</span>
+                <span class="stat-value" id="userGuessValue">45°</span>
+              </div>
+              <div class="result-stat-box actual-box">
+                <span class="stat-label">실제 정답 각도</span>
+                <span class="stat-value" id="actualAngleValue">48°</span>
+              </div>
+            </div>
+
+            <div class="angle-classification" id="angleTypeDesc">
+              💡 이 각도는 <strong>예각</strong>(0° 초과 90° 미만)입니다.
+            </div>
+
+            <div class="canvas-legend">
+              <span class="legend-item"><span class="legend-dot actual-dot"></span>실제 각도 (초록 실선)</span>
+              <span class="legend-item"><span class="legend-dot user-dot"></span>나의 어림 (파랑 점선)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall Statistics Card -->
+        <div class="card stats-card">
+          <div class="card-header">
+            <h3>📊 나의 어림 실력 통계</h3>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-num" id="statCount">0</span>
+              <span class="stat-desc">푼 문제 수</span>
+            </div>
+            <div class="stat-card highlight">
+              <span class="stat-num" id="statAvgDiff">0.0°</span>
+              <span class="stat-desc">평균 오차</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num" id="statBestDiff">-</span>
+              <span class="stat-desc">최고 정확도</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num" id="statStreak">0</span>
+              <span class="stat-desc">연속 명중(±3°)</span>
+            </div>
+          </div>
+
+          <!-- History List -->
+          <div class="history-section">
+            <div class="history-title">최근 기록</div>
+            <div class="history-list" id="historyList">
+              <div class="history-empty">아직 기록이 없습니다.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Challenge Complete Modal -->
+    <div class="modal-backdrop hidden" id="challengeModal">
+      <div class="modal-card">
+        <div class="modal-trophy" id="modalTrophy">🏆</div>
+        <h2 id="modalTitle">10문제 챌린지 완료!</h2>
+        <p class="modal-sub" id="modalSub">당신의 각도 어림 실력 측정 결과입니다.</p>
+
+        <div class="modal-stats">
+          <div class="modal-stat-item">
+            <span class="m-label">총 점수</span>
+            <span class="m-val" id="modalTotalScore">920점</span>
+          </div>
+          <div class="modal-stat-item">
+            <span class="m-label">평균 오차</span>
+            <span class="m-val" id="modalAvgError">3.2°</span>
+          </div>
+          <div class="modal-stat-item">
+            <span class="m-label">정확도 등급</span>
+            <span class="m-val grade-gold" id="modalGrade">각도 마스터 🌟</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="modalRestartBtn" class="btn btn-primary btn-large">다시 도전하기</button>
+          <button id="modalSwitchInfiniteBtn" class="btn btn-secondary">무한 연습으로 전환</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+  <script src="script.js"></script>
+</body>
+</html>
